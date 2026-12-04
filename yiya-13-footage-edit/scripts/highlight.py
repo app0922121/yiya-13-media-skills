@@ -34,6 +34,7 @@ except ImportError:
     else:  # 本 skill 只用 autocut 的识别，不用口型检查：放一个空壳让 import 通过
         sys.modules["avsync"] = types.SimpleNamespace(sync_check=None)
 import autocut  # noqa: E402
+import oscompat  # noqa: E402  （副本，正本在 yiya-13-auto-cut；Mac / Windows 差异）
 import hlcaps  # noqa: E402
 import reframe  # noqa: E402
 
@@ -95,6 +96,9 @@ def transcribe(video, work):
         return autocut.transcribe(video, work)
     except SystemExit as e:
         first = str(e)
+    model = oscompat.asr_model("apple")  # Mac 苹果识别；Windows ~/.yiya/whisper/ 里的模型
+    if not model or (model != "apple" and not oscompat.whisper_cli()):
+        die(*oscompat.NO_MODEL)
     print("整条识别失败，改成分块识别……", file=sys.stderr)
     src = os.path.abspath(video)
     info = autocut.probe(src)
@@ -116,7 +120,8 @@ def transcribe(video, work):
         run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", src, "-vn", "-ac", "1",
              "-c:a", "aac", p])
         raw = p + ".jsonl"
-        r = run(["auto-editor", "whisper", p, "apple", "--language", "zh_CN", "--format", "json", "--split-words", "-o", raw])
+        r = (run(["auto-editor", "whisper", p, model] + oscompat.asr_args(model) + ["--format", "json", "--split-words", "-o", raw])
+             if model == "apple" else oscompat.whisper_words(p, raw, model))
         if r.returncode or not os.path.exists(raw):
             if b - a > 40 and depth < 3:
                 m = (a + b) / 2
@@ -125,10 +130,7 @@ def transcribe(video, work):
             else:
                 holes.append([round(a, 2), round(b, 2)])
             return
-        for line in open(raw, encoding="utf-8"):
-            if not line.strip():
-                continue
-            w = json.loads(line)
+        for w in oscompat.read_words(raw):  # whisper 拆开的半个汉字接回去
             txt = w.get("text", "").strip()
             if txt and all(ch in PUNCT_ALL for ch in txt):
                 if words:
@@ -140,9 +142,9 @@ def transcribe(video, work):
         one(cuts[i], cuts[i + 1])
     shutil.rmtree(tmp, ignore_errors=True)
     if not words:
-        die(f"语音识别失败（{first.splitlines()[0][:120]}）", "没有逐字时间，选不了高光", "苹果识别要 macOS 26；或改用手机剪映的做法")
+        die(f"语音识别失败（{first.splitlines()[0][:120]}）", "没有逐字时间，选不了高光", "苹果识别要 macOS 26；Windows 要先下载 whisper 模型（见 README）；或改用手机剪映的做法")
     warn = [f"整条识别失败，改成分块识别；{len(holes)} 段没认出字：{holes}" if holes else "整条识别失败，改成分块识别（全部认出）"]
-    meta = {"source": src, "sha256": autocut.sha(src), "duration": round(dur, 3), "model": "apple(分块)", "warnings": warn,
+    meta = {"source": src, "sha256": autocut.sha(src), "duration": round(dur, 3), "model": f"{model}(分块)", "warnings": warn,
             "fps": autocut.fps_of(info) if autocut.vstream(info) else None}
     jsave({"meta": meta, "words": words}, os.path.join(work, "words.json"))
     return meta, words
@@ -576,4 +578,5 @@ def main():
 
 
 if __name__ == "__main__":
+    oscompat.ensure_utf8(__file__)
     main()

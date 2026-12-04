@@ -590,4 +590,6 @@ def main():
 
 
 if __name__ == "__main__":
+    import oscompat  # Windows 默认 GBK：没开 UTF-8 模式就带 -X utf8 重跑自己
+    oscompat.ensure_utf8(__file__)
     main()

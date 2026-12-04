@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""竖屏取景与烧字（yiya-13-footage-edit 路线 A 的执行层）。只用 Python 标准库＋ffmpeg＋macOS 自带 osascript。
+"""竖屏取景与烧字（yiya-13-footage-edit 路线 A 的执行层）。只用 Python 标准库＋ffmpeg＋macOS 自带 osascript（Windows 上换成自带的 PowerShell，见 winvision.py）。
 
 - 切镜头：ffmpeg scdet。
 - 找人脸：osascript 调 Apple Vision（VNDetectFaceRectanglesRequest），零安装；一次进程里批量处理多帧。
@@ -103,7 +103,11 @@ def run(cmd, **kw):
 
 
 def osa(js, args, timeout=600):
-    """跑一段 JXA。返回 (stdout, 错误)；osascript 不在（非 Mac）时返回错误，不抛。"""
+    """跑一段 JXA。返回 (stdout, 错误)；osascript 不在（非 Mac）时返回错误，不抛。
+    Windows 上转给 winvision.py，用 Windows 自带的人脸、文字识别和画图做同样的事，输出格式一样。"""
+    if os.name == "nt":
+        import winvision
+        return winvision.run(js, args, timeout)
     if not shutil.which("osascript"):
         return None, "本机没有 osascript（不是 Mac）"
     with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
@@ -719,7 +723,8 @@ def render_units(src, units, out, fps, out_w, out_h, iw, ih, eb, top_min=None, j
             lst.append(p)
             lens.append(nf)
         if not jn:
-            open(os.path.join(tmp, "list.txt"), "w").write("".join("file '" + p.replace("'", "'\\''") + "'\n" for p in lst))
+            open(os.path.join(tmp, "list.txt"), "w", encoding="utf-8").write(
+            "".join("file '" + p.replace("\\", "/").replace("'", "'\\''") + "'\n" for p in lst))  # Windows 路径统一正斜杠
             r = run(FF + ["-f", "concat", "-safe", "0", "-i", os.path.join(tmp, "list.txt"), "-c", "copy", out])
         else:
             fc, last = join_graph(lens, jn, fps)
@@ -764,8 +769,8 @@ def caption_track(lines, dur, tmpdir, w, h, size):
         seq.append((blank, dur - t))
     body = ["ffconcat version 1.0"]
     for p, d in seq:
-        body += [f"file '{p}'", f"duration {d:.3f}"]
-    body.append(f"file '{seq[-1][0]}'")
+        body += [f"file '{p.replace(chr(92), '/')}'", f"duration {d:.3f}"]  # chr(92)＝反斜杠：Windows 路径统一正斜杠
+    body.append(f"file '{seq[-1][0].replace(chr(92), '/')}'")
     path = os.path.join(tmpdir, "caps.ffconcat")
-    open(path, "w").write("\n".join(body) + "\n")
+    open(path, "w", encoding="utf-8").write("\n".join(body) + "\n")
     return path, font

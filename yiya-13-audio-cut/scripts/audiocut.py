@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""音频剪辑（yiya-13-audio-cut）。只用 Python 标准库＋ffmpeg＋auto-editor（苹果识别），不联网、不上传。
+"""音频剪辑（yiya-13-audio-cut）。只用 Python 标准库＋ffmpeg＋auto-editor（Mac 苹果识别／Windows whisper 模型），不联网、不上传。
 
   python3 -I audiocut.py clean  <音频或视频> --out <工作目录> [--model sh|bd] [--engine rnnoise|deepfilter] [--no-cut]
         # 48k 单声道 → 高通 80Hz → 降噪 → （先降噪再识别）识别＋找重说/语气词/停顿候选（复用 auto-cut 引擎）
@@ -29,6 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import autocut  # noqa: E402  （副本，正本在 yiya-13-auto-cut）
 import mixlib  # noqa: E402
+import oscompat  # noqa: E402  （副本，正本在 yiya-13-auto-cut；Mac / Windows 差异）
 import wordcut  # noqa: E402  （纯音频句中按字删：语气声、叠词口吃）
 from avsync import window_rms  # noqa: E402  （副本，正本在 yiya-13-auto-cut）
 
@@ -124,6 +125,7 @@ def denoise(src, out, model="sh", engine="rnnoise", atten=20):
     m = os.path.join(HERE, "models", MODELS[model])
     if not os.path.exists(m):
         die(f"降噪模型 {MODELS[model]} 不在 scripts/models/", "没法降噪", "重新安装本 skill，或加 --model 换另一个")
+    m = oscompat.filter_path(m)  # Windows 的 C:\ 要写成 C\:/ 才不被滤镜语法拆开
     af = f"{HIGHPASS},arnndn=m='{m}'" if "'" not in m else f"{HIGHPASS},arnndn=m={m}"
     r = run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src, "-vn", "-ac", "1", "-ar", "48000", "-af", af,
              "-c:a", "pcm_s16le", out])
@@ -341,6 +343,7 @@ def mix(voice, bgm, source, license_, author="", work=None, target="short", unde
 
 
 def main():
+    oscompat.ensure_utf8(__file__)
     ap = argparse.ArgumentParser(description="音频剪辑：降噪、去废话、统一响度、配 BGM")
     sp = ap.add_subparsers(dest="cmd", required=True)
     a = sp.add_parser("clean"); a.add_argument("src"); a.add_argument("--out", required=True)

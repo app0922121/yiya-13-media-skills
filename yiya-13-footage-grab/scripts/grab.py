@@ -369,22 +369,29 @@ def local_cut(R, src, dst, start, end, audio_only):
 
 
 def asr_window(R, part, off, lo, hi, tmp, tag=""):
-    """[lo, hi] 这一段用本机苹果识别转成句子（绝对秒）；没装、取不出或一个字都没认出就返回 []。"""
+    """[lo, hi] 这一段用本机识别（Mac 苹果识别／Windows whisper）转成句子（绝对秒）；没装、取不出或一个字都没认出就返回 []。"""
     win, raw, best = os.path.join(tmp, "window.wav"), os.path.join(tmp, "words.json"), []
     rc, _, _ = R.run(["ffmpeg", "-hide_banner", "-y", "-ss", f"{lo - off:.3f}", "-i", part, "-t", f"{hi - lo:.3f}",
                       "-vn", "-ac", "1", "-ar", "16000", win], 120, "取识别窗口" + tag)
-    if rc != 0 or not shutil.which("auto-editor"):
+    import oscompat
+    model = oscompat.asr_model("apple")  # Windows：~/.yiya/whisper/ 里的 whisper 模型；没有就退回按停顿切
+    if rc != 0 or not model or (model != "apple" and not oscompat.whisper_cli()):
+        return []
+    if model != "apple":  # Windows：whisper.cpp 逐字识别（不会像苹果识别那样中途崩，跑一次就行）
+        r = oscompat.whisper_words(win, raw, model, timeout=300)
+        return words_to_sentences([json.dumps(w, ensure_ascii=False) for w in oscompat.read_words(raw)], lo) \
+            if not r.returncode and os.path.exists(raw) else []
+    if not shutil.which("auto-editor"):
         return []
     # auto-editor 31.10 的苹果识别对某些声音会中途崩溃（退出码 133，崩前认出的字已写盘）：换静音门槛再试，留认得最多的一次
     for th in (None, "0.02", "0.04"):
         if os.path.exists(raw):
             os.remove(raw)
-        rc, _, _ = R.run(["auto-editor", "whisper", win, "apple", "--language", "zh_CN", "--format", "json",
+        rc, _, _ = R.run(["auto-editor", "whisper", win, model] + oscompat.asr_args(model) + ["--format", "json",
                           "--split-words", "-o", raw] + (["-t", th] if th else []), 300,
                          "本机识别找句号" + tag + (f"（门槛 {th}）" if th else ""))
         if os.path.exists(raw):
-            with open(raw, encoding="utf-8") as fh:
-                got = fh.read().split("\n")
+            got = [json.dumps(w, ensure_ascii=False) for w in oscompat.read_words(raw)]  # whisper 拆开的半个汉字接回去
             best = got if rc == 0 or len(got) > len(best) else best
         if rc == 0:
             break
@@ -740,4 +747,6 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    import oscompat  # Windows 默认 GBK：没开 UTF-8 模式就带 -X utf8 重跑自己
+    oscompat.ensure_utf8(__file__)
     sys.exit(main(sys.argv[1:]))

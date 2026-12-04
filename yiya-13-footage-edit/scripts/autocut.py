@@ -23,6 +23,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import oscompat  # noqa: E402  Mac / Windows 差异（识别模型、UTF-8、路径）
 from avsync import audio_cut, silences, sync_check, voiced_len  # noqa: E402,F401  （静音门槛按素材自适应，见 avsync.silence_db）
 
 PUNCT_END = set("。？！?!")
@@ -62,7 +63,7 @@ def run(cmd, **kw):
 def need(tool):
     if not shutil.which(tool):
         die(f"本机找不到 {tool}", "没法识别或剪辑视频",
-            "Mac 上运行 `brew install auto-editor`（会一并装好 ffmpeg）；装不了就改用手机版做法（SKILL.md「没有脚本时」）")
+            "Mac 上运行 `brew install auto-editor`（会一并装好 ffmpeg）；Windows 见 README「Windows 安装」；装不了就改用手机版做法（SKILL.md「没有脚本时」）")
 
 
 def sha(path):
@@ -148,19 +149,21 @@ def transcribe(video, out_dir, model="apple"):
     if v and v.get("color_transfer") in ("arib-std-b67", "smpte2084"):
         warn.append("这是 HDR 视频（苹果手机默认），剪出来的成片转成了普通画质，颜色可能发灰；介意的话拍摄时关掉 HDR")
     raw = os.path.join(out_dir, "words.raw.jsonl")
-    lang = ["--language", "zh_CN"] if model == "apple" else ["--language", "zh"]
-    r = run(["auto-editor", "whisper", src, model] + lang + ["--format", "json", "--split-words", "-o", raw])
+    model = oscompat.asr_model(model)  # Windows 没有苹果识别：换成 ~/.yiya/whisper/ 里的 whisper 模型
+    if not model or (model != "apple" and not oscompat.whisper_cli()):
+        die(*oscompat.NO_MODEL)
+    lang = oscompat.asr_args(model)
+    if model == "apple":
+        r = run(["auto-editor", "whisper", src, model] + lang + ["--format", "json", "--split-words", "-o", raw])
+    else:  # auto-editor 自带的 whisper 中文整句一行、没法按字剪，改用 whisper.cpp 逐字识别
+        r = oscompat.whisper_words(src, raw, model)
     if (r.returncode or not os.path.exists(raw)) and model == "apple":
         r = whisper_chunked(src, raw, lang, float(info["format"]["duration"]), warn)  # 整条崩了就分段认
     if r.returncode or not os.path.exists(raw):
         die(f"语音识别失败（{(r.stderr or r.stdout).strip()[-160:]}）", "没有逐字时间，没法判断剪哪里",
-            "苹果识别需要 macOS 26；旧系统下载一个 whisper 模型后加 `--model 模型路径`，或改用手机版做法")
+            "苹果识别需要 macOS 26；旧系统或 Windows 下载一个 whisper 模型后加 `--model 模型路径`（见 README），或改用手机版做法")
     words = []
-    for line in open(raw, encoding="utf-8"):
-        line = line.strip()
-        if not line:
-            continue
-        w = json.loads(line)
+    for w in oscompat.read_words(raw):  # whisper 会把一个汉字拆成两段字节，这里接回去
         t = w.get("text", "").strip()
         s, e = w["start"] / 1000, w["end"] / 1000
         if t and all(c in PUNCT_ALL for c in t):
@@ -195,7 +198,7 @@ def whisper_chunked(src, raw, lang, dur, warn, chunk=60.0):
         for th in ("0.04", "0.02", "0.03", "0.01"):
             os.path.exists(raw + ".part") and os.remove(raw + ".part")
             r = run(["auto-editor", "whisper", part, "apple"] + lang + ["--format", "json", "--split-words", "-t", th, "-o", raw + ".part"])
-            got = [json.loads(x) for x in open(raw + ".part", encoding="utf-8") if x.strip()] if os.path.exists(raw + ".part") else []
+            got = oscompat.read_words(raw + ".part") if os.path.exists(raw + ".part") else []
             best = got if len(got) > len(best) or not r.returncode else best
             if not r.returncode:
                 break
@@ -517,8 +520,9 @@ def label_seg(seg, text, vopt, aopt, ff):
     tmp = seg + ".label.mkv"
     t = text.replace("\\", "\\\\").replace(":", "\\:").replace(",", "\\,")
     font = next((f for f in ("/System/Library/Fonts/Hiragino Sans GB.ttc", "/System/Library/Fonts/PingFang.ttc",
-                             "/System/Library/Fonts/STHeiti Medium.ttc") if os.path.exists(f)), None)
-    fo = f":font={font}" if font else ""
+                             "/System/Library/Fonts/STHeiti Medium.ttc", r"C:\Windows\Fonts\msyh.ttc",
+                             r"C:\Windows\Fonts\simhei.ttf") if os.path.exists(f)), None)  # 后两个：Windows 微软雅黑、黑体
+    fo = f":font={oscompat.filter_path(font)}" if font else ""
     r = run(["auto-editor", seg, "--edit", "1", "--when-active", f"text:{t}:size=6:align=top:bg=#000000aa{fo}",
              "-o", tmp, "--no-open", "--progress", "none"])
     if r.returncode or not os.path.exists(tmp):
@@ -546,7 +550,7 @@ def ffmpeg_cut(src, rngs, out, has_video, speed=1.0, fps=30, gap=0.0, size=None,
     listing = []
 
     def add(p):
-        listing.append("file '" + p.replace("'", "'\\''") + "'")
+        listing.append("file '" + oscompat.list_path(p).replace("'", "'\\''") + "'")
     try:
         sep = None
         if gap > 0:
@@ -572,7 +576,7 @@ def ffmpeg_cut(src, rngs, out, has_video, speed=1.0, fps=30, gap=0.0, size=None,
                 add(sep)
             add(seg)
         lst = os.path.join(tmp, "list.txt")
-        open(lst, "w").write("\n".join(listing) + "\n")
+        open(lst, "w", encoding="utf-8").write("\n".join(listing) + "\n")
         joined = os.path.join(tmp, "joined.mkv")
         r = run(ff + ["-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", joined])
         if r.returncode:
@@ -757,6 +761,7 @@ def check(work, version=None):
 
 
 def main():
+    oscompat.ensure_utf8(__file__)
     ap = argparse.ArgumentParser(description="一键粗剪口播")
     sp = ap.add_subparsers(dest="cmd", required=True)
     a = sp.add_parser("transcribe"); a.add_argument("video"); a.add_argument("--out", required=True)
