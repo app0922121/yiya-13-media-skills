@@ -6,7 +6,7 @@
 
 拿不准该走哪条，它会问一句：「是切成几条，还是配成一条？」
 
-[← 回到总览](../README.md) ｜ 安装方法见总览「二、安装」，只装这一个：`cp -R yiya-13-footage-edit ~/.claude/skills/`
+[← 回到总览](../README.md) ｜ 安装方法见总览「二、安装」，只装这一个：`cp -R yiya-13-footage-edit "$SKILLS_DIR"/`
 
 ---
 
@@ -40,9 +40,9 @@
 
 ### 手动跑脚本
 ```bash
-S=~/.claude/skills/yiya-13-footage-edit/scripts
+S="$SKILLS_DIR"/yiya-13-footage-edit/scripts      # SKILLS_DIR 见总览「二、安装」
 python3 -I $S/highlight.py prep 访谈.mp4 --out hl     # 识别，出 transcript.md（按行编号）、windows.md、frames/
-#   你（或 Claude）写 hl/picks.json：挑哪几段（行号）、钩子句、标题、嘉宾身份……格式见 references/highlight.md §2
+#   你（或 AI）写 hl/picks.json：挑哪几段（行号）、钩子句、标题、嘉宾身份……格式见 references/highlight.md §2
 python3 -I $S/highlight.py plan hl                    # 吸附整句，出 plan.md 和字幕校对稿 captions_draft.md
 #   校对后写 hl/captions.json（没有它不出片），格式见 references/highlight.md §4b
 python3 -I $S/highlight.py render hl                  # 可加 --only 1,3  --platforms douyin  --orders hook,orig|hookcopy
@@ -110,7 +110,7 @@ python3 -I $S/highlight.py render hl                  # 可加 --only 1,3  --pla
 
 ### 手动跑脚本
 ```bash
-S=~/.claude/skills/yiya-13-footage-edit/scripts
+S="$SKILLS_DIR"/yiya-13-footage-edit/scripts      # SKILLS_DIR 见总览「二、安装」
 python3 -I $S/assemble.py prep cut_v2.mp4 素材/ --out asm --words words.json --ranges cut_v2.ranges.json --sources 素材/sources.json
 #   看 asm/sheets/ 联系表，写 asm/footage_index.json（画面索引）和 asm/edit_plan.json（逐句配画面），格式见 references/assemble.md
 python3 -I $S/assemble.py check asm      # ⛔ 的改完再查；会报 8 秒空档和补法
@@ -120,9 +120,9 @@ python3 -I $S/assemble.py render asm     # 出成片、剪映草稿、EDL、SRT�
 ---
 
 ## 没有电脑 / 只有手机剪映
-跟 Claude 说「我只有手机剪映」：
-- **A 切高光**：在剪映里识别字幕，把带时间的字幕发给 Claude。它告诉你每段从哪句切到哪句、钩子是哪句，你在剪映里分割、把钩子拖到最前面、改 9:16、再检查一遍错别字。
-- **B 配素材**：把口播字幕和每段素材的一句话描述发给 Claude。它出一张逐句配画面表，你在剪映里用「画中画」照着放。
+跟 AI 说「我只有手机剪映」：
+- **A 切高光**：在剪映里识别字幕，把带时间的字幕发给 AI。它告诉你每段从哪句切到哪句、钩子是哪句，你在剪映里分割、把钩子拖到最前面、改 9:16、再检查一遍错别字。
+- **B 配素材**：把口播字幕和每段素材的一句话描述发给 AI。它出一张逐句配画面表，你在剪映里用「画中画」照着放。
 
 ## 局限
 - 三人以上同框时，说话人可能判错。

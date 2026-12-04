@@ -2,13 +2,13 @@
 
 播客、录音、口播的声音交给它：降噪 → 去重说、单独的「嗯啊」、句中的「呃」和说重的字（「这个这个」→「这个」）→ 过长的停顿压短 → 音量统一到平台标准 → 要的话配背景音乐（你说话时音乐自动压低）。
 
-[← 回到总览](../README.md) ｜ 安装方法见总览「二、安装」，只装这一个：`cp -R yiya-13-audio-cut ~/.claude/skills/`
+[← 回到总览](../README.md) ｜ 安装方法见总览「二、安装」，只装这一个：`cp -R yiya-13-audio-cut "$SKILLS_DIR"/`
 
 ## 适合 / 不适合
 - 适合：m4a / mp3 / wav 声音文件；或一条视频，只想处理它的声音、配个乐。
 - 不适合：要连画面一起剪的口播视频 → 用 [yiya-13-auto-cut](https://github.com/app0922121/yiya-13-auto-cut)（视频按字剪会对不上口型）；去网上找音乐 → footage-grab。
 
-## 怎么用：直接跟 Claude 说
+## 怎么用：直接跟 AI 说
 
 **1. 剪一期播客**
 > 帮我把这期播客剪一下 ~/Desktop/第12期.m4a
@@ -46,10 +46,10 @@
 
 ## 手动跑脚本（给想自己控制的人）
 ```bash
-S=~/.claude/skills/yiya-13-audio-cut/scripts
+S="$SKILLS_DIR"/yiya-13-audio-cut/scripts      # SKILLS_DIR 见总览「二、安装」
 python3 -I $S/audiocut.py clean 第12期.m4a --out work      # 降噪＋识别，出 candidates.md 和 decisions.json
 #   只降噪不剪：加 --no-cut；觉得笑声被吞：加 --model bd
-#   你（或 Claude）按 candidates.md 改 decisions.json，决定删哪些
+#   你（或 AI）按 candidates.md 改 decisions.json，决定删哪些
 python3 -I $S/audiocut.py render work --target podcast     # 出成品；短视频用 --target short；--format m4a|mp3|wav
 python3 -I $S/audiocut.py check work                       # 再听写一遍、逐剪点对字、实测响度
 python3 -I $S/audiocut.py undo work 3                      # 恢复第 3 条，再 render 出新一版
@@ -58,7 +58,7 @@ python3 -I $S/audiocut.py mix work/final_v1.m4a --bgm bgm.mp3 --source "YouTube 
 降噪默认用 RNNoise（随 skill 带了模型）。已经自己装好 DeepFilterNet 的 `deep-filter` 命令时，可加 `--engine deepfilter`，更干净，但慢约 7 倍。
 
 ## 没有电脑 / 只有手机剪映
-跟 Claude 说「我只有手机剪映」，它会照 `references/phone-steps.md` 带你做：剪映「音频降噪」→「剪口播」清停顿语气词 → 把文字贴给 Claude，它告诉你重说留哪遍、哪句跑题，给一张从后往前删的操作单 → 加 BGM 调到人声的 20%–30%。手机上测不了分贝，全靠耳朵。
+跟 AI 说「我只有手机剪映」，它会照 `references/phone-steps.md` 带你做：剪映「音频降噪」→「剪口播」清停顿语气词 → 把文字贴给 AI，它告诉你重说留哪遍、哪句跑题，给一张从后往前删的操作单 → 加 BGM 调到人声的 20%–30%。手机上测不了分贝，全靠耳朵。
 
 ## 局限
 - 识别器没听出来的很轻的「呃」会留在成品里，所以一定要回听。

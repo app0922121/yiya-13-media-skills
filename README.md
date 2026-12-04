@@ -2,7 +2,7 @@
 
 面向中文自媒体新手，素材都在你自己电脑上处理，不上传：
 
-| skill | 一句话 | 你可以这样说 | 详细用法 |
+| skill | 一句话 | 你可以这样跟 AI 说 | 详细用法 |
 |---|---|---|---|
 | **yiya-13-audio-cut** 音频剪辑 | 播客、录音、口播的声音：降噪、去「嗯呃」和重说、压停顿、统一音量、配背景音乐 | 「帮我把这期播客剪一下」「声音有杂音帮我降噪」「给我的口播配个背景音乐」 | [用法](yiya-13-audio-cut/README.md) |
 | **yiya-13-footage-grab** 抓素材 | 只抓视频或播客里需要的那一段（首尾落在整句），找免费竖屏空镜，每条素材自动登记来源和版权风险 | 「把这条 B 站视频 1 分到 1 分半给我」「给『咖啡』找 3 条竖屏空镜」 | [用法](yiya-13-footage-grab/README.md) |
@@ -17,7 +17,7 @@
 | 需要 | 怎么查 | 怎么装 |
 |---|---|---|
 | macOS 26 或更新 | `sw_vers -productVersion` | 系统设置 → 软件更新（用苹果自带的中文语音识别和人脸/文字识别） |
-| Claude Code | `claude --version` | 见 [Claude Code 文档](https://docs.claude.com/en/docs/claude-code) |
+| 一个支持 SKILL.md 的 AI 工具 | — | Claude Code、Codex（OpenAI）、WorkBuddy（腾讯）等，见下面「二、安装」 |
 | ffmpeg、auto-editor | `command -v ffmpeg auto-editor` | `brew install ffmpeg auto-editor` |
 | yt-dlp（只有抓素材要） | `command -v yt-dlp` | `brew install yt-dlp` |
 | Python 3.10+ | `python3 --version` | macOS 自带或 `brew install python`；只用标准库，不用 pip 装任何东西 |
@@ -26,20 +26,36 @@
 
 ## 二、安装
 
-skill 装到 `~/.claude/skills/` 下面，每个 skill 一个文件夹，Claude Code 启动时自动识别。**三个可以一起装，也可以只装其中一个或两个**——每个文件夹都带齐了自己要用的脚本。
+这三个 skill 用的是公开的 Agent Skills 格式（一个文件夹＋一个 `SKILL.md`），支持这种格式、并能在你 Mac 上执行命令的 AI 工具都可以装。**三个可以一起装，也可以只装其中一个或两个**——每个文件夹都带齐了自己要用的脚本。
+
+### 先确定装到哪个文件夹
+| 你用的工具 | skill 文件夹 | 实测情况 |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | ✅ 开发和评测都在这里做的 |
+| Codex（OpenAI 命令行、编辑器插件） | `~/.agents/skills/`（[官方文档](https://learn.chatgpt.com/docs/build-skills)） | ⚪ 没实测 |
+| WorkBuddy（腾讯） | `~/.workbuddy/skills/`（来自社区教程，未找到官方文档） | ⚪ 没实测；它的任务在沙箱里跑，可能拦住本机命令或苹果识别 |
+| ChatGPT 桌面版 | 官方说支持单独的 skill，但没写怎么添加本地文件夹；建议在同一台 Mac 上用 Codex | ⚪ 没实测 |
+| ChatGPT 网页版 / 手机版、Windows 上的任何工具 | — | ❌ 用不了：要在 Mac 本机调用 ffmpeg 和苹果的识别功能 |
+
+下面的命令都用 `SKILLS_DIR` 代表这个文件夹，先按你的工具设一下（只选一行）：
+```bash
+SKILLS_DIR=~/.claude/skills      # Claude Code
+SKILLS_DIR=~/.agents/skills      # Codex
+SKILLS_DIR=~/.workbuddy/skills   # WorkBuddy
+```
 
 ### 方式 1：全部装
 ```bash
 git clone --depth 1 https://github.com/app0922121/yiya-13-media-skills.git /tmp/yiya-media
-mkdir -p ~/.claude/skills
-cp -R /tmp/yiya-media/yiya-13-* ~/.claude/skills/
+mkdir -p "$SKILLS_DIR"
+cp -R /tmp/yiya-media/yiya-13-* "$SKILLS_DIR"/
 ```
 
 ### 方式 2：只装一个（以音频剪辑为例）
 ```bash
 git clone --depth 1 https://github.com/app0922121/yiya-13-media-skills.git /tmp/yiya-media
-mkdir -p ~/.claude/skills
-cp -R /tmp/yiya-media/yiya-13-audio-cut ~/.claude/skills/
+mkdir -p "$SKILLS_DIR"
+cp -R /tmp/yiya-media/yiya-13-audio-cut "$SKILLS_DIR"/
 ```
 把最后一行的 `yiya-13-audio-cut` 换成 `yiya-13-footage-grab` 或 `yiya-13-footage-edit` 就是装另外两个。
 
@@ -47,23 +63,23 @@ cp -R /tmp/yiya-media/yiya-13-audio-cut ~/.claude/skills/
 ```bash
 git clone --depth 1 --filter=blob:none --sparse https://github.com/app0922121/yiya-13-media-skills.git /tmp/yiya-media
 cd /tmp/yiya-media && git sparse-checkout set yiya-13-footage-grab
-cp -R yiya-13-footage-grab ~/.claude/skills/
+mkdir -p "$SKILLS_DIR" && cp -R yiya-13-footage-grab "$SKILLS_DIR"/
 ```
 
 ### 装好后检查
-重开 Claude Code，问它「你有哪些剪辑相关的 skill？」，能说出 `yiya-13-…` 就装好了。也可以跑一下自带测试，确认脚本在你电脑上能用：
+重开你用的 AI 工具，问它「你有哪些剪辑相关的 skill？」，能说出 `yiya-13-…` 就装好了。也可以跑一下自带测试，确认脚本在你电脑上能用（和用哪个 AI 工具无关）：
 ```bash
-python3 -I ~/.claude/skills/yiya-13-audio-cut/scripts/test_audiocut.py
-python3 -I ~/.claude/skills/yiya-13-footage-grab/scripts/test_grab.py
-python3 -I ~/.claude/skills/yiya-13-footage-grab/scripts/test_sources.py
-python3 -I ~/.claude/skills/yiya-13-footage-edit/scripts/test_highlight.py
-python3 -I ~/.claude/skills/yiya-13-footage-edit/scripts/test_assemble.py
+python3 -I "$SKILLS_DIR"/yiya-13-audio-cut/scripts/test_audiocut.py
+python3 -I "$SKILLS_DIR"/yiya-13-footage-grab/scripts/test_grab.py
+python3 -I "$SKILLS_DIR"/yiya-13-footage-grab/scripts/test_sources.py
+python3 -I "$SKILLS_DIR"/yiya-13-footage-edit/scripts/test_highlight.py
+python3 -I "$SKILLS_DIR"/yiya-13-footage-edit/scripts/test_assemble.py
 ```
 最后一行显示 `OK` 就是通过（没装的那个跳过）。
 
 ### 更新、卸载
 - 更新：重新 `git clone`（或在 `/tmp/yiya-media` 里 `git pull`），再 `cp -R` 覆盖一次。
-- 卸载：删掉 `~/.claude/skills/` 下对应的文件夹即可，不会留下别的东西。
+- 卸载：删掉 `$SKILLS_DIR` 下对应的文件夹即可，不会留下别的东西。
 
 ## 三、单独装时各自要注意什么
 
@@ -102,6 +118,7 @@ python3 -I ~/.claude/skills/yiya-13-footage-edit/scripts/test_assemble.py
 
 ## 六、局限（照实说）
 - 效果评测用的是 4 条公开中文节目，只在本机做；结论来自工具测量和 AI 盲评，还没有真人听审和真学员试用。
+- 只在 Claude Code 里实测过；Codex、WorkBuddy、ChatGPT 桌面版能不能顺利跑没验证。skill 里个别做法按 Claude Code 写（比如出完片用 `open` 自动打开文件），别的工具效果可能不一样。
 - 剪映草稿没有在剪映专业版里实际打开过。
 - 苹果识别听不出的很轻的「呃」会留在成品里；三人以上同框可能判错说话人；深色的烧录字幕抠不出来。
 - 抖音、小红书、视频号的下载不内置（教你用 App 自带的保存，再登记）。

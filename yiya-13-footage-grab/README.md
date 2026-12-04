@@ -6,11 +6,11 @@
 - 给一句口播：去免费素材库找 3–5 条竖屏空镜候选。
 - 自己存的文件：帮你补登记来源。
 
-[← 回到总览](../README.md) ｜ 安装方法见总览「二、安装」，只装这一个：`cp -R yiya-13-footage-grab ~/.claude/skills/`
+[← 回到总览](../README.md) ｜ 安装方法见总览「二、安装」，只装这一个：`cp -R yiya-13-footage-grab "$SKILLS_DIR"/`
 
 额外需要：`brew install yt-dlp`。
 
-## 怎么用：直接跟 Claude 说
+## 怎么用：直接跟 AI 说
 
 **1. 抓一段**
 > 下这条 B 站视频的 1 分到 1 分半 https://www.bilibili.com/video/BV…
@@ -44,7 +44,7 @@
 | Coverr | 要 | coverr.co 申请 |
 | Mixkit | 不要 | 没有接口、靠读网页，其条款禁止脚本批量下载，所以**每次都要你当次同意**才用 |
 
-钥匙只用环境变量，例如在终端里 `export PIXABAY_API_KEY=你的钥匙` 后再开 Claude Code。不要写进任何文件。一个钥匙都没有时，它会让你三选一：注册 Pixabay、这次同意从 Mixkit 拿、或者照步骤自己下。
+钥匙只用环境变量，例如在终端里 `export PIXABAY_API_KEY=你的钥匙` 后再打开你用的 AI 工具。不要写进任何文件。一个钥匙都没有时，它会让你三选一：注册 Pixabay、这次同意从 Mixkit 拿、或者照步骤自己下。
 
 ## 你会拿到什么
 - 素材文件，默认放在 `footage/` 文件夹。
@@ -62,7 +62,7 @@
 
 ## 手动跑脚本
 ```bash
-S=~/.claude/skills/yiya-13-footage-grab/scripts
+S="$SKILLS_DIR"/yiya-13-footage-grab/scripts      # SKILLS_DIR 见总览「二、安装」
 python3 -I $S/grab.py fetch "<链接>" --section 30:00-31:30 --out footage --purpose 引用评论   # 加 --audio-only / --subs-only
 python3 -I $S/grab.py resolve "节目名" --episode "关键词1 关键词2"                         # 找某一期
 python3 -I $S/stock.py search --en "pour over coffee" --zh "手冲咖啡" --n 4 --out footage/broll --line "这句口播原话"
