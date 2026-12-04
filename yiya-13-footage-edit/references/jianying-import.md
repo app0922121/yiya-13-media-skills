@@ -12,7 +12,7 @@
 
 ## 二、找到剪映放草稿的文件夹
 1. 打开剪映专业版，找到「设置」（一般在右上角或左下角的齿轮/菜单里），里面有一项「草稿位置」，记下这个文件夹在哪。
-2. Mac 默认一般是：`访达 → 前往 → 前往文件夹`，粘贴 `~/Movies/JianyingPro/User Data/Projects/com.lveditor.draft/`。和设置里显示的不一样时，以设置里的为准。
+2. Mac 默认一般是：`访达 → 前往 → 前往文件夹`，粘贴 `~/Movies/JianyingPro/User Data/Projects/com.lveditor.draft/`；Windows 默认一般是在文件资源管理器地址栏粘贴 `%LOCALAPPDATA%\JianyingPro\User Data\Projects\com.lveditor.draft`。和设置里显示的不一样时，以设置里的为准。
 3. 记下位置后，把剪映**关掉**。
 
 ## 三、复制草稿

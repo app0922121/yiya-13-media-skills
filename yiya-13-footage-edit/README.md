@@ -47,6 +47,7 @@ python3 -I $S/highlight.py plan hl                    # 吸附整句，出 plan.
 #   校对后写 hl/captions.json（没有它不出片），格式见 references/highlight.md §4b
 python3 -I $S/highlight.py render hl                  # 可加 --only 1,3  --platforms douyin  --orders hook,orig|hookcopy
 ```
+Windows（PowerShell）：先 `$S = "$SKILLS_DIR\yiya-13-footage-edit\scripts"`，再把上面命令里的 `python3` 换成 `python`、`$S/` 换成 `$S\`。
 大约每 1 分钟成片要渲染 2–3 分钟。
 
 ---
@@ -116,6 +117,7 @@ python3 -I $S/assemble.py prep cut_v2.mp4 素材/ --out asm --words words.json -
 python3 -I $S/assemble.py check asm      # ⛔ 的改完再查；会报 8 秒空档和补法
 python3 -I $S/assemble.py render asm     # 出成片、剪映草稿、EDL、SRT、报告
 ```
+Windows 同上：`python3` 换成 `python`、`$S/` 换成 `$S\`。
 
 ---
 
@@ -129,4 +131,5 @@ python3 -I $S/assemble.py render asm     # 出成片、剪映草稿、EDL、SRT�
 - 原片里切给听众的反应镜头，取景没法改，会列出来请你看。
 - 深色的烧录字幕抠不出来；字幕压在白衣服上时，会带出少量白色碎点。
 - 剪映草稿没在真剪映里测过。
+- Windows 上找人脸、认原片字幕用的是 Windows 自带功能，准确率和 Mac 不同（阈值按 Mac 标定），还没在真人 Windows 电脑上用过。
 - 小红书 3:4 是借 Subcast 的预设，不是平台官方规定。

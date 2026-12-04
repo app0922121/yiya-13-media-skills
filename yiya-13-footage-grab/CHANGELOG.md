@@ -1,5 +1,15 @@
 # CHANGELOG · yiya-13-footage-grab
 
+## 1.3.0 · 2026-12-04（Windows 版）
+- **Windows 版**（同一份代码，脚本自己认系统）：新 `scripts/oscompat.py`（正本在 yiya-13-auto-cut，副本勿手改）。
+  - 识别：Windows 没有苹果识别，改用 whisper.cpp 的 `whisper-cli -ml 1` 逐字识别＋模型（放 `~/.yiya/whisper/`，或 `YIYA_WHISPER_MODEL`）。auto-editor 自带的 whisper 只在空格处分词，中文整句才一行，没法按字剪（本机实测 11.6 秒一行），所以不用它。
+  - whisper 按字节切词，一个汉字会拆在两行：`read_words` 把字节接回去（只接「结尾缺字节」，中间坏字节直接丢，不连累后面）。
+  - 提示词带简体、全角标点和「嗯、呃」：本机对照实测，标点从半角变全角、断句更准，语气词保留。
+  - Windows 的 Python 默认按 GBK 读写：入口脚本没开 UTF-8 模式就带 `-X utf8` 重跑自己；ffmpeg 滤镜里的 `C:\` 路径改写成 `C\:/`，concat 清单统一正斜杠。
+  - 设了 `YIYA_WHISPER_MODEL` 时 Mac 上也走 whisper（老系统可用，也用来在 Mac 上测 Windows 的识别路线：audio-cut clean→render→check 全过）。
+  - 验证：GitHub Windows 测试机（`.github/workflows/windows.yml`，公开仓库）；没在真人 Windows 电脑上用过，测试机没有中文语音。
+  - 找句号的本机识别：Windows 用 whisper-cli，没装就退回按停顿切。Windows 上 Chrome / Edge 的登录信息 yt-dlp 常读不出，SKILL.md 建议用 Firefox。
+
 ## 1.2.0 · 2026-12-04（F9：修懂行审 E-P0-3、G-P1-1/2，新手画像 grab P0/P1）
 - **风险档改成固定规则表**（`sources.py` RULES，R1–R8 红、G1–G3 绿、Y1/Y9 黄，自上而下第一条命中）：别人的作品没授权、要发平台的一律红档，「教学」「待定」不再落黄——著作权法第二十四条第（六）项只管学校课堂、科研且不得出版发行（2026-12-04 全国人大网原页逐字核对）。只有学员确认「引用评论」三件事（适当引用、注明出处、片段不超过说明问题所需，新字段 `quote_ok`）且写了出处才降到黄档；说有授权但没凭证也是红。publish_to 空按「要发布」算。
   - 肖像权：民法典第一千零一十九、一千零二十条（全国人大常委会公报 2020 特刊 PDF 原文核对）；标了「有可识别的人或商标」附提醒，别人的视频没标就问一句（不改档）。

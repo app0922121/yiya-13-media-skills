@@ -55,12 +55,13 @@ python3 -I $S/audiocut.py check work                       # 再听写一遍、�
 python3 -I $S/audiocut.py undo work 3                      # 恢复第 3 条，再 render 出新一版
 python3 -I $S/audiocut.py mix work/final_v1.m4a --bgm bgm.mp3 --source "YouTube 音频库" --license "YouTube 音频库许可" --target short
 ```
+Windows（PowerShell）：先 `$S = "$SKILLS_DIR\yiya-13-audio-cut\scripts"`，再把上面命令里的 `python3` 换成 `python`、`$S/` 换成 `$S\`。
 降噪默认用 RNNoise（随 skill 带了模型）。已经自己装好 DeepFilterNet 的 `deep-filter` 命令时，可加 `--engine deepfilter`，更干净，但慢约 7 倍。
 
 ## 没有电脑 / 只有手机剪映
 跟 AI 说「我只有手机剪映」，它会照 `references/phone-steps.md` 带你做：剪映「音频降噪」→「剪口播」清停顿语气词 → 把文字贴给 AI，它告诉你重说留哪遍、哪句跑题，给一张从后往前删的操作单 → 加 BGM 调到人声的 20%–30%。手机上测不了分贝，全靠耳朵。
 
 ## 局限
-- 识别器没听出来的很轻的「呃」会留在成品里，所以一定要回听。
+- 识别器没听出来的很轻的「呃」会留在成品里，所以一定要回听。Windows 上用的是 whisper，比 Mac 的苹果识别更容易漏掉这种轻声。
 - 多人对谈只有一条音轨时分不出谁在说话。
 - 降噪太狠会有「水下声」：默认模型偏保守，嫌发闷就换 `--model bd` 比一比。

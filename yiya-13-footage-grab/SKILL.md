@@ -15,6 +15,11 @@ description: 一丫《一万种人生·自媒体篇》第13课「抓取剪辑素
 5. **只拿需要的那一段**：给了时间段就不交整条；拒绝内网地址（脚本退出码 7）。
 6. **话术**：不说「免版权」「随便商用」，说「免费素材候选，已记录来源，许可以原站为准」。
 
+## 在 Windows 上（和 Mac 只差这几处）
+- 命令里 `python3 -I` 换成 `python -I`；钥匙临时带上用 PowerShell 写法 `$env:PIXABAY_API_KEY='…'; python -I scripts/stock.py search …`（只在这个窗口有效，照样不写进任何文件）；打开文件用 `Invoke-Item`（代替 `open`）。
+- 找句号的本机识别用 whisper.cpp（放在 `%USERPROFILE%\.yiya\whisper\`，装法见 README「Windows 安装」）；没装就退回按停顿切，结果里会写明。
+- 要用浏览器登录信息时：Windows 上新版 Chrome / Edge 把登录信息加密锁住了，yt-dlp 常读不出，优先请学员用 Firefox（`--cookies-from-browser firefox`）。
+
 ## 第 0 步 判断要什么
 - 工作区（`$YIYA_WORKSPACE` > 学员指定 > `~/yiya-workspace/`）里有这条内容：素材放 `contents/<目录>/footage/`，登记表就是那里的 `sources.json`；不在工作区就放当前目录的 `footage/`。
 - 有链接＋时间段 → **A 公开平台**；只说节目名 → 先 `resolve`；要空镜、B-roll → **B 素材库**；抖音、小红书、视频号或学员已有文件 → **C 登记**。
@@ -44,7 +49,7 @@ description: 一丫《一万种人生·自媒体篇》第13课「抓取剪辑素
 - 拿到文件后：`python3 -I scripts/grab.py register <文件> --platform 抖音 --url <分享链接> --author <作者> --purpose 引用评论`；自己拍的用 `--platform 自有 --purpose 自有`。
 
 ## 交付
-- 在 Mac 上用 `open` 打开抓到的文件和登记表摘要（`python3 -I scripts/sources.py show <sources.json>`，红档会附要问的话），回复里不贴长路径，但说一句文件夹名（如「在这条内容的 footage 文件夹里」），方便学员下次找。
+- 用 `open`（Windows 用 `Invoke-Item`）打开抓到的文件和登记表摘要（`python3 -I scripts/sources.py show <sources.json>`，红档会附要问的话），回复里不贴长路径，但说一句文件夹名（如「在这条内容的 footage 文件夹里」），方便学员下次找。
 - **先说 `tell_student` 里的每一句**，再说别的：只拿到 480p 就第一句说「放进竖屏会糊」和怎么拿清楚的；头尾按停顿切的就请学员听那几秒；红档就照它问（有没有授权／是不是引用评论三件事），学员答完 `sources.py set` 再交。
 - 节目找不准（`ask`）时只问、不交付：「『声东击西』有 N 家：①播客《声东击西》（ETW Studio），我把 439 期全搜了，没有一期同时讲到 Zoom 和安全，只有 #119、#203 提到 Zoom；②YouTube 频道『声东击西』有一期《…Zoom 到底安全吗》。你说的是哪一个？或者直接发我单集链接。」照结果里的真实数字说，不替他选。
 - 逐条说：拿到了哪段（几分几秒到几分几秒、扩没扩到整句）、来源和作者、风险档：绿＝可以用（记得署名）；黄＝发布前你再看一眼（引用要写出处、只用说明问题需要的那一段）；红＝先不进成片（别人的作品没授权又不是引用评论、搬运整段、影视综艺、付费内容、只是个人学习、音乐用出授权平台）。

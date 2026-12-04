@@ -71,7 +71,7 @@ class SourcesTest(unittest.TestCase):
             json.dump(rows, f)
         res = sources.check(self.reg, [os.path.join(self.d, "a.mp4"), os.path.join(self.d, "b.mp4"),
                                        os.path.join(self.d, "c.mp4")])
-        self.assertEqual([x["file"].rsplit("/", 1)[-1] for x in res], ["b.mp4", "c.mp4"])
+        self.assertEqual([os.path.basename(x["file"]) for x in res], ["b.mp4", "c.mp4"])
         self.assertEqual(res[0]["missing"], ["未登记"])
         self.assertIn("author", res[1]["missing"])
 

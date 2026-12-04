@@ -63,6 +63,15 @@ class PureTest(unittest.TestCase):
         self.assertEqual(winvision.kind_of(hlcaps.TOK_JS), "tokens")
         self.assertEqual(winvision.kind_of(assemble.TEXT_JS), "textboxes")
 
+    def test_ps1_no_case_clash(self):  # PowerShell 变量名不分大小写：$w 会覆盖 $W（CI 第一次跑就踩过）
+        import re
+        src = re.sub(r"#[^\n]*", "", open(winvision.PS1, encoding="ascii").read())
+        for fn in re.split(r"\nfunction ", src):
+            seen = {}
+            for n in set(re.findall(r"\$([A-Za-z_]\w*)", fn)):
+                seen.setdefault(n.lower(), set()).add(n)
+            self.assertEqual([v for v in seen.values() if len(v) > 1], [], fn.split("{")[0][:40])
+
     def test_ps1_is_ascii(self):  # Windows PowerShell 5.1 按系统代码页读无 BOM 的脚本，非 ASCII 会读坏
         with open(winvision.PS1, "rb") as f:
             self.assertTrue(f.read().isascii())

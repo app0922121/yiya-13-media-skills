@@ -1,5 +1,15 @@
 # CHANGELOG · yiya-13-audio-cut
 
+## 1.3.0 · 2026-12-04（Windows 版）
+- **Windows 版**（同一份代码，脚本自己认系统）：新 `scripts/oscompat.py`（正本在 yiya-13-auto-cut，副本勿手改）。
+  - 识别：Windows 没有苹果识别，改用 whisper.cpp 的 `whisper-cli -ml 1` 逐字识别＋模型（放 `~/.yiya/whisper/`，或 `YIYA_WHISPER_MODEL`）。auto-editor 自带的 whisper 只在空格处分词，中文整句才一行，没法按字剪（本机实测 11.6 秒一行），所以不用它。
+  - whisper 按字节切词，一个汉字会拆在两行：`read_words` 把字节接回去（只接「结尾缺字节」，中间坏字节直接丢，不连累后面）。
+  - 提示词带简体、全角标点和「嗯、呃」：本机对照实测，标点从半角变全角、断句更准，语气词保留。
+  - Windows 的 Python 默认按 GBK 读写：入口脚本没开 UTF-8 模式就带 `-X utf8` 重跑自己；ffmpeg 滤镜里的 `C:\` 路径改写成 `C\:/`，concat 清单统一正斜杠。
+  - 设了 `YIYA_WHISPER_MODEL` 时 Mac 上也走 whisper（老系统可用，也用来在 Mac 上测 Windows 的识别路线：audio-cut clean→render→check 全过）。
+  - 验证：GitHub Windows 测试机（`.github/workflows/windows.yml`，公开仓库）；没在真人 Windows 电脑上用过，测试机没有中文语音。
+  - 降噪模型路径进 arnndn 滤镜前按 Windows 改写。
+
 ## 1.2.0 · 2026-12-04（专业审 P0 ×2、新手画像 P0 ×1；底稿 `（本机评测底稿，未公开）/fix-F8-audio.md`）
 - **剪掉实词（A-P0-1）**：引擎（auto-cut 1.2.1）静音门槛按素材自适应、段尾不收进字。**每一个剪点都对字**（`wordcut.joint_checks`，句级压停顿／删整句和字级都算）：剪点两边各 1 秒内计划保留的字 vs 成品同一处（整条识别＋单截识别，两种都少 ≥2 字＝吃字；英文数字一串算一个字）。render 时句级吃字的那处按原边界重出、字级撤回，修一轮还吃字就不出成品；`check` 对成品再查一遍；报告末尾列全部剪点的对字表，开头写「每一个剪点都对过字：N 个（句级 x、字级 y）」，不再只写字级 3 刀。
   - 证据：旧版成品（eval/refix/audio，15 个剪点）用新检查回放，只有吃字那一处报 ❌，其余 14 处 ✅。重跑（eval/refix2/audio）：独立转写成品 158–178 秒＝「…手机和平板电脑这个使用场景。这个也是这个圆真跳出来…」，原文件同处也是「使用场景」（降噪后第一遍识别成「视频」）；10 个剪点全部 ✅，check 通过，-16.48 LUFS / -1.81 dBTP。代价：门槛降低后有 5 处停顿里测到没认出字的声音，按 auto-cut 规则原样留着、报告请学员听（剪后 236 秒，旧版更短但吃了字）。

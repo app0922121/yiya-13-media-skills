@@ -62,10 +62,16 @@ jobs:
           $d = Join-Path $env:RUNNER_TEMP "试剪 目录"; New-Item -ItemType Directory -Force $d | Out-Null
           Copy-Item "$env:RUNNER_TEMP\jfk.wav" (Join-Path $d "第1期.wav")
           Set-Location $d
-          python -I "$env:GITHUB_WORKSPACE/yiya-13-audio-cut/scripts/audiocut.py" clean "第1期.wav" --out work; if ($LASTEXITCODE) { exit 1 }
-          python -I "$env:GITHUB_WORKSPACE/yiya-13-audio-cut/scripts/audiocut.py" render work --target podcast; if ($LASTEXITCODE) { exit 1 }
-          python -I "$env:GITHUB_WORKSPACE/yiya-13-audio-cut/scripts/audiocut.py" check work
-          Get-ChildItem work | Select-Object Name, Length | Format-Table
+          $S = "$env:GITHUB_WORKSPACE/yiya-13-audio-cut/scripts/audiocut.py"
+          # ① 降噪＋逐字识别＋出候选（测 whisper-cli 在 Windows 上逐字出时间）
+          python -I $S clean "第1期.wav" --out work; if ($LASTEXITCODE) { exit 1 }
+          python -c "import json,sys; w=json.load(open('work/words.json',encoding='utf-8'))['words']; print(len(w),'words'); sys.exit(0 if len(w)>5 else 1)"; if ($LASTEXITCODE) { exit 1 }
+          # ② 不剪内容的完整流程：降噪→统一响度→出成品→自检。
+          #    剪内容那条要先听写再交，测试机只有英文样例＋tiny 模型，两遍听写本来就对不上、脚本会如实拦下，所以这里不测剪内容（Mac 上用 whisper 路线测过）
+          python -I $S clean "第1期.wav" --out work2 --no-cut; if ($LASTEXITCODE) { exit 1 }
+          python -I $S render work2 --target podcast --no-cut; if ($LASTEXITCODE) { exit 1 }
+          python -I $S check work2; if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem work2 | Select-Object Name, Length | Format-Table
       - name: 真实流程：素材剪辑 A/B 的 prep
         if: always()
         shell: pwsh

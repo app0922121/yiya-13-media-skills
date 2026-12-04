@@ -578,7 +578,7 @@ class EndToEndTest(unittest.TestCase):
                             "--words", wj], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         todo = json.load(open(os.path.join(work, "footage_index.todo.json")))
-        fixes = {c["file"].split("/")[-1]: " ".join(c["fixes"]) for c in todo["clips"]}
+        fixes = {os.path.basename(c["file"]): " ".join(c["fixes"]) for c in todo["clips"]}
         self.assertIn("竖", fixes["v.mp4"])
         self.assertIn("H.264", fixes["m.mp4"])
         for c in todo["clips"]:

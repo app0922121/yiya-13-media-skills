@@ -95,13 +95,13 @@ function Do-Ocr([bool]$Full) {
     $one = @()
     foreach ($ln in $res.Lines) {
       $x0 = 1e9; $y0 = 1e9; $x1 = -1e9; $y1 = -1e9; $txt = ''
-      foreach ($w in $ln.Words) {
-        $r = $w.BoundingRect
+      foreach ($wd in $ln.Words) {  # not $w: PowerShell names ignore case, $w would overwrite $W (image width)
+        $r = $wd.BoundingRect
         if ($r.X -lt $x0) { $x0 = $r.X }; if ($r.Y -lt $y0) { $y0 = $r.Y }
         if ($r.X + $r.Width -gt $x1) { $x1 = $r.X + $r.Width }; if ($r.Y + $r.Height -gt $y1) { $y1 = $r.Y + $r.Height }
         # Chinese comes back one character per word; only put spaces back between Latin words / numbers
-        if ($txt.Length -gt 0 -and (IsWordChar $txt.Substring($txt.Length - 1)) -and (IsWordChar $w.Text.Substring(0, 1))) { $txt += ' ' }
-        $txt += $w.Text
+        if ($txt.Length -gt 0 -and (IsWordChar $txt.Substring($txt.Length - 1)) -and (IsWordChar $wd.Text.Substring(0, 1))) { $txt += ' ' }
+        $txt += $wd.Text
       }
       if ($x1 -lt $x0) { continue }
       $nx = $x0 / $W; $nw = ($x1 - $x0) / $W; $nh = ($y1 - $y0) / $H

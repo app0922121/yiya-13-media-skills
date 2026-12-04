@@ -1,5 +1,16 @@
 # CHANGELOG · yiya-13-footage-edit
 
+## 1.3.0 · 2026-12-04（Windows 版）
+- **Windows 版**（同一份代码，脚本自己认系统）：新 `scripts/oscompat.py`（正本在 yiya-13-auto-cut，副本勿手改）。
+  - 识别：Windows 没有苹果识别，改用 whisper.cpp 的 `whisper-cli -ml 1` 逐字识别＋模型（放 `~/.yiya/whisper/`，或 `YIYA_WHISPER_MODEL`）。auto-editor 自带的 whisper 只在空格处分词，中文整句才一行，没法按字剪（本机实测 11.6 秒一行），所以不用它。
+  - whisper 按字节切词，一个汉字会拆在两行：`read_words` 把字节接回去（只接「结尾缺字节」，中间坏字节直接丢，不连累后面）。
+  - 提示词带简体、全角标点和「嗯、呃」：本机对照实测，标点从半角变全角、断句更准，语气词保留。
+  - Windows 的 Python 默认按 GBK 读写：入口脚本没开 UTF-8 模式就带 `-X utf8` 重跑自己；ffmpeg 滤镜里的 `C:\` 路径改写成 `C\:/`，concat 清单统一正斜杠。
+  - 设了 `YIYA_WHISPER_MODEL` 时 Mac 上也走 whisper（老系统可用，也用来在 Mac 上测 Windows 的识别路线：audio-cut clean→render→check 全过）。
+  - 验证：GitHub Windows 测试机（`.github/workflows/windows.yml`，公开仓库）；没在真人 Windows 电脑上用过，测试机没有中文语音。
+  - 人脸、认字、分词、画字：新 `scripts/winvision.py`＋`winvision.ps1`，`reframe.osa` 在 Windows 上转过去，用 Windows 自带的 FaceDetector、OcrEngine（要中文简体识别组件）、WordsSegmenter、System.Drawing，输出格式和 Mac 版逐字段一致，上层不改。两边识别器不同，阈值仍按 Mac 标定。
+  - 新 `test_platform.py`（10 条）：中文画字→系统认字读回、分词、灰图无脸、公有领域照片有脸、whisper 逐字时间、字节修复、路径改写；Mac 上 10/10。
+
 ## 1.2.1 · 2026-12-04 · 路线 A 收尾（F11，第三轮盲评 86 vs 69 胜后剩下的 4 处）
 - **身份条会让人认错人**（Q1 4–17 秒、Q2 0–5 秒主持人在说，身份条一直写「小林 · 某公司创始人」）。改成**名字条跟着人走**：只在「画面上的人＝正在说话的人」时，在画面正下方显示这个人的名字，每次开口最多 4 秒；画面上是谁认不出、或画面上是在听的人（原片反应镜头）就不挂。理由：名字条贴在画面下面，观众一定把它当成画面里这个人，宁可少挂不可挂错。
   - picks.json 加 `host`（主持人名字，频道名或逐字稿里找，没有就不挂）、`guest_side`（嘉宾在左/右；不写按说话时长推断，≥1.5 倍才认、报告写「推断，请核」）、每条 `quote`（金句，必须是原话，H12 查）。

@@ -8,7 +8,7 @@
 
 [← 回到总览](../README.md) ｜ 安装方法见总览「二、安装」，只装这一个：`cp -R yiya-13-footage-grab "$SKILLS_DIR"/`
 
-额外需要：`brew install yt-dlp`。
+额外需要：yt-dlp（Mac `brew install yt-dlp`；Windows `winget install yt-dlp.yt-dlp`）。Windows 上要用浏览器登录信息时，Chrome / Edge 常读不出，优先用 Firefox。
 
 ## 怎么用：直接跟 AI 说
 
@@ -44,7 +44,7 @@
 | Coverr | 要 | coverr.co 申请 |
 | Mixkit | 不要 | 没有接口、靠读网页，其条款禁止脚本批量下载，所以**每次都要你当次同意**才用 |
 
-钥匙只用环境变量，例如在终端里 `export PIXABAY_API_KEY=你的钥匙` 后再打开你用的 AI 工具。不要写进任何文件。一个钥匙都没有时，它会让你三选一：注册 Pixabay、这次同意从 Mixkit 拿、或者照步骤自己下。
+钥匙只用环境变量，例如在终端里 `export PIXABAY_API_KEY=你的钥匙`（Windows PowerShell：`$env:PIXABAY_API_KEY='你的钥匙'`）后，在同一个窗口里打开你用的 AI 工具。不要写进任何文件。一个钥匙都没有时，它会让你三选一：注册 Pixabay、这次同意从 Mixkit 拿、或者照步骤自己下。
 
 ## 你会拿到什么
 - 素材文件，默认放在 `footage/` 文件夹。
@@ -72,6 +72,7 @@ python3 -I $S/sources.py show footage/sources.json                         # 看
 python3 -I $S/sources.py set footage/sources.json S001 purpose=引用评论 quote_ok=是   # 改用途，风险档自动重算
 python3 -I $S/sources.py credits footage/sources.json                      # 出署名清单
 ```
+Windows（PowerShell）：先 `$S = "$SKILLS_DIR\yiya-13-footage-grab\scripts"`，再把上面命令里的 `python3` 换成 `python`、`$S/` 换成 `$S\`。
 
 ## 局限
 - 抖音、小红书、视频号不内置下载。

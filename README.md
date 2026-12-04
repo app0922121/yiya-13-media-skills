@@ -1,6 +1,6 @@
 # 剪辑三件套：中文音频剪辑、抓素材、素材剪辑
 
-面向中文自媒体新手，素材都在你自己电脑上处理，不上传：
+面向中文自媒体新手，Mac 和 Windows 都能用，素材都在你自己电脑上处理，不上传：
 
 | skill | 一句话 | 你可以这样跟 AI 说 | 详细用法 |
 |---|---|---|---|
@@ -14,15 +14,52 @@
 
 ## 一、准备电脑（三个 skill 共用）
 
+两种电脑都只用 Python 标准库，不用 pip 装任何东西。另外都要一个支持 SKILL.md 的 AI 工具（Claude Code、Codex、WorkBuddy 等，见「二、安装」）。
+
+### Mac
+
 | 需要 | 怎么查 | 怎么装 |
 |---|---|---|
 | macOS 26 或更新 | `sw_vers -productVersion` | 系统设置 → 软件更新（用苹果自带的中文语音识别和人脸/文字识别） |
-| 一个支持 SKILL.md 的 AI 工具 | — | Claude Code、Codex（OpenAI）、WorkBuddy（腾讯）等，见下面「二、安装」 |
 | ffmpeg、auto-editor | `command -v ffmpeg auto-editor` | `brew install ffmpeg auto-editor` |
 | yt-dlp（只有抓素材要） | `command -v yt-dlp` | `brew install yt-dlp` |
-| Python 3.10+ | `python3 --version` | macOS 自带或 `brew install python`；只用标准库，不用 pip 装任何东西 |
+| Python 3.10+ | `python3 --version` | macOS 自带或 `brew install python` |
 
 > 注意：`brew install` 可能顺带升级电脑里其他软件也在用的组件（比如 ffmpeg）。介意的话先 `brew deps --tree auto-editor` 看一眼。
+
+### Windows 10 / 11
+
+Windows 没有苹果的识别功能，换成：语音识别用开源的 whisper.cpp（要下载一个模型文件）；人脸、认字、分词、画字幕用 Windows 自带的功能（不用装）。下面的命令都在 **PowerShell** 里运行（开始菜单搜 PowerShell）。
+
+| 需要 | 怎么查 | 怎么装 |
+|---|---|---|
+| Python 3.10+ | `python --version` | `winget install Python.Python.3.12`，或从 python.org 下载（安装时勾上 Add to PATH） |
+| ffmpeg | `ffmpeg -version` | `winget install Gyan.FFmpeg` |
+| auto-editor | `auto-editor --version` | 见下面第 1 步 |
+| whisper.cpp＋模型（语音识别） | — | 见下面第 2 步 |
+| yt-dlp（只有抓素材要） | `yt-dlp --version` | `winget install yt-dlp.yt-dlp` |
+| 中文文字识别组件（只有切高光认原片字幕要） | — | 设置 → 时间和语言 → 语言和区域 → 添加「中文(简体)」（中文版 Windows 一般已经有） |
+
+> `winget install` 装完要**关掉 PowerShell 再重新打开**，新装的命令才找得到。
+
+**第 1 步：auto-editor**（一个 exe，放进专用文件夹再加进 PATH）
+```powershell
+$bin = "$env:USERPROFILE\.yiya\bin"; New-Item -ItemType Directory -Force $bin | Out-Null
+Invoke-WebRequest https://github.com/WyattBlue/auto-editor/releases/download/31.11.0/auto-editor-windows-x86_64.exe -OutFile "$bin\auto-editor.exe"
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$bin", "User")
+```
+最后一行只改你这个用户的 PATH（加一个文件夹），不动系统设置；关掉 PowerShell 重开后 `auto-editor --version` 能出版本号就好了。
+
+**第 2 步：语音识别 whisper.cpp＋模型**（约 560MB，放在 `%USERPROFILE%\.yiya\whisper\`，脚本会自己找到）
+```powershell
+$w = "$env:USERPROFILE\.yiya\whisper"; New-Item -ItemType Directory -Force $w | Out-Null
+Invoke-WebRequest https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip -OutFile "$w\whisper-bin-x64.zip"
+Expand-Archive "$w\whisper-bin-x64.zip" -DestinationPath "$w\whisper.cpp" -Force
+Invoke-WebRequest https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin -OutFile "$w\ggml-large-v3-turbo-q5_0.bin"
+```
+- 电脑比较旧、识别太慢的，可以换小一点的模型 `ggml-small.bin`（约 470MB，同一个下载地址把文件名换掉），认得会差一些。文件夹里有多个模型时用最大的那个。
+- 模型想放别处：设环境变量 `YIYA_WHISPER_MODEL` 指向模型文件。
+- 下载慢或打不开 huggingface.co 时，可以用国内镜像 hf-mirror.com（把地址里的 `huggingface.co` 换掉）。
 
 ## 二、安装
 
@@ -35,13 +72,19 @@
 | Codex（OpenAI 命令行、编辑器插件） | `~/.agents/skills/`（[官方文档](https://learn.chatgpt.com/docs/build-skills)） | ⚪ 没实测 |
 | WorkBuddy（腾讯） | `~/.workbuddy/skills/`（来自社区教程，未找到官方文档） | ⚪ 没实测；它的任务在沙箱里跑，可能拦住本机命令或苹果识别 |
 | ChatGPT 桌面版 | 官方说支持单独的 skill，但没写怎么添加本地文件夹；建议在同一台 Mac 上用 Codex | ⚪ 没实测 |
-| ChatGPT 网页版 / 手机版、Windows 上的任何工具 | — | ❌ 用不了：要在 Mac 本机调用 ffmpeg 和苹果的识别功能 |
+| ChatGPT 网页版 / 手机版 | — | ❌ 用不了：要在你电脑本机运行 ffmpeg 和识别 |
+
+Windows 上这些文件夹在 `%USERPROFILE%` 下面（比如 `C:\Users\你的名字\.claude\skills\`）。
 
 下面的命令都用 `SKILLS_DIR` 代表这个文件夹，先按你的工具设一下（只选一行）：
 ```bash
 SKILLS_DIR=~/.claude/skills      # Claude Code
 SKILLS_DIR=~/.agents/skills      # Codex
 SKILLS_DIR=~/.workbuddy/skills   # WorkBuddy
+```
+Windows（PowerShell）：
+```powershell
+$SKILLS_DIR = "$env:USERPROFILE\.claude\skills"      # Claude Code；Codex 换成 .agents\skills，WorkBuddy 换成 .workbuddy\skills
 ```
 
 ### 方式 1：全部装
@@ -59,6 +102,15 @@ cp -R /tmp/yiya-media/yiya-13-audio-cut "$SKILLS_DIR"/
 ```
 把最后一行的 `yiya-13-audio-cut` 换成 `yiya-13-footage-grab` 或 `yiya-13-footage-edit` 就是装另外两个。
 
+### Windows（PowerShell）
+```powershell
+git clone --depth 1 https://github.com/app0922121/yiya-13-media-skills.git "$env:TEMP\yiya-media"
+New-Item -ItemType Directory -Force $SKILLS_DIR | Out-Null
+Copy-Item -Recurse -Force "$env:TEMP\yiya-media\yiya-13-*" $SKILLS_DIR      # 全部装
+# 只装一个：把上一行的 yiya-13-* 换成 yiya-13-audio-cut 之类
+```
+没装 git 的：`winget install Git.Git`，或在本页点绿色的 Code → Download ZIP，解压后把三个 `yiya-13-…` 文件夹复制进去。
+
 ### 方式 3：不下载整个仓库，只拉一个文件夹
 ```bash
 git clone --depth 1 --filter=blob:none --sparse https://github.com/app0922121/yiya-13-media-skills.git /tmp/yiya-media
@@ -75,7 +127,7 @@ python3 -I "$SKILLS_DIR"/yiya-13-footage-grab/scripts/test_sources.py
 python3 -I "$SKILLS_DIR"/yiya-13-footage-edit/scripts/test_highlight.py
 python3 -I "$SKILLS_DIR"/yiya-13-footage-edit/scripts/test_assemble.py
 ```
-最后一行显示 `OK` 就是通过（没装的那个跳过）。
+最后一行显示 `OK` 就是通过（没装的那个跳过）。Windows 上把 `python3` 换成 `python`、`"$SKILLS_DIR"/` 换成 `"$SKILLS_DIR\"`，另外可以多跑一个 `python -I "$SKILLS_DIR\yiya-13-footage-edit\scripts\test_platform.py"`，它会真的调用 Windows 的人脸、认字和画字功能。
 
 ### 更新、卸载
 - 更新：重新 `git clone`（或在 `/tmp/yiya-media` 里 `git pull`），再 `cp -R` 覆盖一次。
@@ -119,16 +171,18 @@ python3 -I "$SKILLS_DIR"/yiya-13-footage-edit/scripts/test_assemble.py
 ## 六、局限（照实说）
 - 效果评测用的是 4 条公开中文节目，只在本机做；结论来自工具测量和 AI 盲评，还没有真人听审和真学员试用。
 - 只在 Claude Code 里实测过；Codex、WorkBuddy、ChatGPT 桌面版能不能顺利跑没验证。skill 里个别做法按 Claude Code 写（比如出完片用 `open` 自动打开文件），别的工具效果可能不一样。
+- **Windows 版只在 GitHub 的 Windows 测试机上自动测过**（每次更新都跑，见仓库的 Actions 页），还没在真人的 Windows 电脑上用过；测试机上没有中文语音，识别只验证了流程能跑通。效果评测（盲评）都是在 Mac 上做的。
+- Windows 上的识别器和 Mac 不同：whisper 比苹果识别更容易漏掉很轻的「嗯」「呃」，逐字时间也稍粗；Windows 的人脸和认字功能与苹果 Vision 准确率不同，而判定阈值是在 Mac 上标定的。用 Windows 时报告里的检查结果多看一眼。
 - 剪映草稿没有在剪映专业版里实际打开过。
 - 苹果识别听不出的很轻的「呃」会留在成品里；三人以上同框可能判错说话人；深色的烧录字幕抠不出来。
 - 抖音、小红书、视频号的下载不内置（教你用 App 自带的保存，再登记）。
-- 只支持 macOS（依赖苹果的语音、人脸、文字识别）。
+- 支持 macOS 26+ 和 Windows 10/11；Linux 没做（缺人脸、认字这一层）。
 - 每个 skill 的 `CHANGELOG.md` 和 `evals/` 里有逐版本的问题和实测数字。
 
 ## 七、第三方
 - `yiya-13-audio-cut/scripts/models/*.rnnn`：来自 richardpl/arnndn-models，由 Gregor Richards 训练；原作者在 GregorR/rnnoise-models 声明这些模型不受版权保护。
 - 参考过的开源项目只借思路、没有搬代码，出处写在各 skill 的 `CHANGELOG.md` 和 `references/` 里。
-- yt-dlp、ffmpeg、auto-editor 需自行安装，各自遵循其许可。
+- yt-dlp、ffmpeg、auto-editor、whisper.cpp（MIT）和 whisper 模型（OpenAI 发布，MIT）需自行下载，各自遵循其许可。
 
 ## 八、许可
 MIT，见 `LICENSE`。只覆盖本仓库的代码和文档；课程讲稿不在本仓库里，也不在许可范围内。用本工具抓取或剪辑他人作品，版权责任由使用者自负。

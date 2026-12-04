@@ -13,6 +13,11 @@ description: 一丫《一万种人生·自媒体篇》第13课「素材剪辑」
 
 先判路线：给一条长内容要切成几条短的 → A；给一段口播加几段素材要配成一条 → B；拿不准就问一句「是切成几条，还是配成一条？」。
 
+## 在 Windows 上（和 Mac 只差这几处）
+- 识别：whisper.cpp＋模型，放在 `%USERPROFILE%\.yiya\whisper\`（装法见 README「Windows 安装」）。
+- 找人脸、认原片字幕、分词、画字幕：改用 Windows 自带的功能（scripts/winvision.ps1，PowerShell 调，不用另装）。认中文字幕要装「中文(简体)」语言的文字识别组件，没装时字幕校对会报认字没跑起来，照提示装（设置 → 时间和语言 → 语言和区域）。两边识别器不同，人脸框和认字准确率有差别，阈值是在 Mac 上标定的：Windows 上 H 检查的结果多请学员看一眼。
+- 命令 `python3 -I` 换成 `python -I`；`open` 换成 `Invoke-Item`；剪映草稿放进 Windows 版剪映的草稿文件夹（references/jianying-import.md）。
+
 ## 铁律（违反即输出无效）
 1. **判断交模型、执行交脚本**：模型只写行号（A 的 picks.json）或配画面计划（B 的 edit_plan.json）；时间、吸附、取景、响度、8 秒检查全由脚本算。
 2. **原片只读、版本只增**：脚本前后核对指纹；每次出片进新版本（render_vN / final_vN），不覆盖，删了旧版也不重号。
