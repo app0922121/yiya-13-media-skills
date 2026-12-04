@@ -29,6 +29,19 @@ cp -R yiya-13-media-skills/yiya-13-* ~/.claude/skills/
 ```
 然后在 Claude Code 里说「帮我把这段播客降噪剪一下」「把这期访谈切几条竖屏高光」「给这段口播配素材」。
 
+## 只装其中一个也行
+每个文件夹都带齐了自己要用的脚本，只拷要用的那个即可：
+```bash
+cp -R yiya-13-media-skills/yiya-13-audio-cut ~/.claude/skills/
+```
+
+| 只装这一个 | 能不能单独用 | 要注意什么 |
+|---|---|---|
+| `yiya-13-audio-cut` 音频剪辑 | 完全可以 | 用到的 auto-cut 脚本已复制在自己文件夹里，不用另装 auto-cut |
+| `yiya-13-footage-grab` 抓素材 | 完全可以 | 没有外部依赖 |
+| `yiya-13-footage-edit` A 切高光 | 完全可以 | 自己识别、自己切 |
+| `yiya-13-footage-edit` B 配素材 | 能跑，效果打折扣 | ① 没先用 auto-cut 粗剪的话，它会自己识别口播照样配素材，但停顿和重说不会去掉；② 外来素材必须在 `sources.json` 登记出处和许可，否则检查拦下不出片——最省事是用 footage-grab 自动登记，不装就照格式手写（自己拍的素材不用登记） |
+
 ## 测试
 ```bash
 python3 -I yiya-13-audio-cut/scripts/test_audiocut.py
