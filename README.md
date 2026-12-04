@@ -63,15 +63,15 @@ Invoke-WebRequest https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml
 
 ## 二、安装
 
-这三个 skill 用的是公开的 Agent Skills 格式（一个文件夹＋一个 `SKILL.md`），支持这种格式、并能在你 Mac 上执行命令的 AI 工具都可以装。**三个可以一起装，也可以只装其中一个或两个**——每个文件夹都带齐了自己要用的脚本。
+这三个 skill 用的是公开的 Agent Skills 格式（一个文件夹＋一个 `SKILL.md`），支持这种格式、并能在你电脑（Mac 或 Windows）上执行命令的 AI 工具都可以装。**三个可以一起装，也可以只装其中一个或两个**——每个文件夹都带齐了自己要用的脚本。
 
 ### 先确定装到哪个文件夹
 | 你用的工具 | skill 文件夹 | 实测情况 |
 |---|---|---|
 | Claude Code | `~/.claude/skills/` | ✅ 开发和评测都在这里做的 |
 | Codex（OpenAI 命令行、编辑器插件） | `~/.agents/skills/`（[官方文档](https://learn.chatgpt.com/docs/build-skills)） | ⚪ 没实测 |
-| WorkBuddy（腾讯） | `~/.workbuddy/skills/`（来自社区教程，未找到官方文档） | ⚪ 没实测；它的任务在沙箱里跑，可能拦住本机命令或苹果识别 |
-| ChatGPT 桌面版 | 官方说支持单独的 skill，但没写怎么添加本地文件夹；建议在同一台 Mac 上用 Codex | ⚪ 没实测 |
+| WorkBuddy（腾讯） | `~/.workbuddy/skills/`（来自社区教程，未找到官方文档） | ⚪ 没实测；它的任务在沙箱里跑，可能拦住本机命令和系统的识别功能 |
+| ChatGPT 桌面版 | 官方说支持单独的 skill，但没写怎么添加本地文件夹；建议在同一台电脑上用 Codex | ⚪ 没实测 |
 | ChatGPT 网页版 / 手机版 | — | ❌ 用不了：要在你电脑本机运行 ffmpeg 和识别 |
 
 Windows 上这些文件夹在 `%USERPROFILE%` 下面（比如 `C:\Users\你的名字\.claude\skills\`）。
@@ -169,12 +169,12 @@ python3 -I "$SKILLS_DIR"/yiya-13-footage-edit/scripts/test_assemble.py
 - **出到哪里**：设了环境变量 `YIYA_WORKSPACE` 就放在那个工作区里，没设就放在原文件旁边的新文件夹里。
 
 ## 六、局限（照实说）
-- 效果评测用的是 4 条公开中文节目，只在本机做；结论来自工具测量和 AI 盲评，还没有真人听审和真学员试用。
+- 效果评测用的是 4 条公开中文节目，只在一台 Mac 上做；结论来自工具测量和 AI 盲评，还没有真人听审和真学员试用。
 - 只在 Claude Code 里实测过；Codex、WorkBuddy、ChatGPT 桌面版能不能顺利跑没验证。skill 里个别做法按 Claude Code 写（比如出完片用 `open` 自动打开文件），别的工具效果可能不一样。
 - **Windows 版只在 GitHub 的 Windows 测试机上自动测过**（每次更新都跑，见仓库的 Actions 页），还没在真人的 Windows 电脑上用过；测试机上没有中文语音，识别只验证了流程能跑通。效果评测（盲评）都是在 Mac 上做的。
 - Windows 上的识别器和 Mac 不同：whisper 比苹果识别更容易漏掉很轻的「嗯」「呃」，逐字时间也稍粗；Windows 的人脸和认字功能与苹果 Vision 准确率不同，而判定阈值是在 Mac 上标定的。用 Windows 时报告里的检查结果多看一眼。
 - 剪映草稿没有在剪映专业版里实际打开过。
-- 苹果识别听不出的很轻的「呃」会留在成品里；三人以上同框可能判错说话人；深色的烧录字幕抠不出来。
+- 识别器听不出的很轻的「呃」会留在成品里（Mac 用苹果识别，Windows 用 whisper）；三人以上同框可能判错说话人；深色的烧录字幕抠不出来。
 - 抖音、小红书、视频号的下载不内置（教你用 App 自带的保存，再登记）。
 - 支持 macOS 26+ 和 Windows 10/11；Linux 没做（缺人脸、认字这一层）。
 - 每个 skill 的 `CHANGELOG.md` 和 `evals/` 里有逐版本的问题和实测数字。
